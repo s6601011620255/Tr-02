@@ -657,3 +657,301 @@
       addMesh(new THREE.CylinderGeometry(0.08, 0.09, 0.05, 18), tankPaintMat, lx, topDeckY + 0.025, lz);
       addMesh(new THREE.CylinderGeometry(0.05, 0.06, 0.28, 18), porcelainMat, lx, topDeckY + 0.19, lz);
       addMesh(new THREE.CylinderGeometry(0.055, 0.095, 0.04, 20), porcelainMat, lx, topDeckY + 0.14, lz);
+      addMesh(new THREE.CylinderGeometry(0.055, 0.095, 0.04, 20), porcelainMat, lx, topDeckY + 0.23, lz);
+      addMesh(new THREE.CylinderGeometry(0.032, 0.032, 0.12, 14), silverMetalMat, lx, topDeckY + 0.38, lz);
+      addMesh(new THREE.BoxGeometry(0.025, 0.34, 0.14), silverMetalMat, lx, topDeckY + 0.56, lz);
+    });
+
+    // 8. Left Dial Thermometer & Right Oil-Level Standpipe
+    addMesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 12), silverMetalMat, -1.08, topDeckY + 0.08, 0.42);
+    addMesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), silverMetalMat, -1.08, topDeckY + 0.21, 0.42, Math.PI / 2, 0, 0);
+
+    addMesh(new THREE.CylinderGeometry(0.042, 0.048, 0.62, 18), tankPaintMat, 1.12, topDeckY + 0.31, 0.15);
+    addMesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 18), silverMetalMat, 1.12, topDeckY + 0.64, 0.15);
+
+    // 9. PT100 Top Oil Sensor Assembly (On Top Cover Front-Right)
+    const pt100X = 0.92;
+    const pt100Z = 0.56;
+    addMesh(new THREE.CylinderGeometry(0.046, 0.046, 0.05, 6), brassMat, pt100X, topDeckY + 0.025, pt100Z);
+    addMesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 16), silverMetalMat, pt100X, topDeckY + 0.11, pt100Z);
+    addMesh(new THREE.CylinderGeometry(0.058, 0.058, 0.095, 20), sensorHeadMat, pt100X, topDeckY + 0.21, pt100Z, 0, 0, Math.PI / 2);
+    addMesh(new THREE.CylinderGeometry(0.016, 0.022, 0.06, 12), silverMetalMat, pt100X, topDeckY + 0.21, pt100Z + 0.07, Math.PI / 2, 0, 0);
+
+    // 10. Cooling Fin Surface PT100 Probe (On Right-Side Corrugated Fins)
+    const finSensorX = tankW / 2 + finDepth + 0.015;
+    const finSensorY = finY + 0.10;
+    const finSensorZ = 0.32;
+    addMesh(new THREE.BoxGeometry(0.036, 0.09, 0.055), sensorHeadMat, finSensorX, finSensorY, finSensorZ);
+    addMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 10), silverMetalMat, finSensorX + 0.01, finSensorY + 0.06, finSensorZ);
+
+    // 3D Anchor Points for Callout Pointers
+    const topOilAnchor3D = new THREE.Vector3(pt100X, topDeckY + 0.22, pt100Z);
+    const finAnchor3D = new THREE.Vector3(finSensorX + 0.01, finSensorY, finSensorZ);
+
+    // Callout DOM Elements
+    const dotTopOil = document.getElementById("dot-top-oil");
+    const dotTopOilRing = document.getElementById("dot-top-oil-ring");
+    const lineTopOil = document.getElementById("line-top-oil");
+    const tagTopOil = document.getElementById("tag-top-oil");
+    const calloutValTopOil = document.getElementById("callout-val-top-oil");
+
+    const dotFin = document.getElementById("dot-fin");
+    const dotFinRing = document.getElementById("dot-fin-ring");
+    const lineFin = document.getElementById("line-fin");
+    const tagFin = document.getElementById("tag-fin");
+    const calloutValFin = document.getElementById("callout-val-fin");
+
+    function updateCallouts() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      function projectPoint(vec3, offsetX, offsetY, dotEl, ringEl, lineEl, tagEl) {
+        const p = vec3.clone().project(camera);
+        if (p.z > 1) {
+          tagEl.style.display = "none";
+          dotEl.style.display = "none";
+          ringEl.style.display = "none";
+          lineEl.style.display = "none";
+          return;
+        }
+        tagEl.style.display = "block";
+        dotEl.style.display = "block";
+        ringEl.style.display = "block";
+        lineEl.style.display = "block";
+
+        const ax = (p.x * 0.5 + 0.5) * w;
+        const ay = (-p.y * 0.5 + 0.5) * h;
+
+        const dir = offsetX >= 0 ? 1 : -1;
+        const elbowX = ax + dir * 44;
+        const elbowY = ay + offsetY;
+        const endX = ax + offsetX;
+        const endY = elbowY;
+
+        dotEl.setAttribute("cx", ax.toFixed(1));
+        dotEl.setAttribute("cy", ay.toFixed(1));
+        ringEl.setAttribute("cx", ax.toFixed(1));
+        ringEl.setAttribute("cy", ay.toFixed(1));
+        lineEl.setAttribute("points", `${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${elbowY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`);
+
+        tagEl.style.left = `${endX.toFixed(1)}px`;
+        tagEl.style.top = `${endY.toFixed(1)}px`;
+      }
+
+      projectPoint(topOilAnchor3D, 95, -72, dotTopOil, dotTopOilRing, lineTopOil, tagTopOil);
+      projectPoint(finAnchor3D, 105, 32, dotFin, dotFinRing, lineFin, tagFin);
+    }
+
+    // Thermal & Load Telemetry Update Logic
+    const hudTopOil = document.getElementById("hud-top-oil");
+    const hudFinTemp = document.getElementById("hud-fin-temp");
+    const hudLoadKva = document.getElementById("hud-load-kva");
+    const hudLoadPct = document.getElementById("hud-load-pct");
+    const statusBadge = document.getElementById("status-badge");
+    const statusDot = document.getElementById("status-dot");
+    let currentFinTemp = initFinTemp;
+    let currentLoadKva = initLoadKva;
+
+    function computeThermalGlow(temp, warnT, critT) {
+      if (temp <= warnT) return { color: 0x000000, intensity: 0 };
+      const ratio = Math.min((temp - warnT) / (critT - warnT), 1);
+      const col = new THREE.Color().setHSL(0.08 * (1 - ratio), 1.0, 0.48);
+      return { color: col, intensity: 0.15 + ratio * 0.55 };
+    }
+
+    function getLevelColor(temp, warnT, critT) {
+      if (temp >= critT) return "#ef4444";
+      if (temp >= warnT) return "#f59e0b";
+      return "#38bdf8";
+    }
+
+    window.updateTransformerTelemetry = function(topOilTemp, finTemp, virtualLoadKva) {
+      const tOil = Number(topOilTemp);
+      const tFin = Number(finTemp);
+      const vLoad = (virtualLoadKva !== undefined && !isNaN(Number(virtualLoadKva)))
+        ? Number(virtualLoadKva)
+        : currentLoadKva;
+
+      currentFinTemp = tFin;
+      currentLoadKva = vLoad;
+
+      const loadPct = (vLoad / RATED_KVA) * 100.0;
+
+      hudTopOil.textContent = `${tOil.toFixed(1)}°C`;
+      hudFinTemp.textContent = `${tFin.toFixed(1)}°C`;
+      hudLoadKva.textContent = `${vLoad.toFixed(0)} kVA`;
+      hudLoadPct.textContent = `(${loadPct.toFixed(1)}% of ${RATED_KVA})`;
+
+      // เปลี่ยนสีตัวเลข Virtual Load ตามเกณฑ์ 800 kVA (640 / 720 kVA)
+      if (vLoad >= 720) {
+        hudLoadKva.style.color = "#ef4444";
+      } else if (vLoad >= 640) {
+        hudLoadKva.style.color = "#f59e0b";
+      } else {
+        hudLoadKva.style.color = "#10b981";
+      }
+
+      // Update 3D Callout Values & Colors
+      calloutValTopOil.textContent = `${tOil.toFixed(1)}°C`;
+      const oilCol = getLevelColor(tOil, 80, 95);
+      tagTopOil.style.borderColor = oilCol;
+      calloutValTopOil.style.color = oilCol;
+      dotTopOil.setAttribute("fill", oilCol);
+      dotTopOilRing.setAttribute("stroke", oilCol);
+      lineTopOil.setAttribute("stroke", oilCol);
+
+      calloutValFin.textContent = `${tFin.toFixed(1)}°C`;
+      const finCol = getLevelColor(tFin, 65, 80);
+      tagFin.style.borderColor = finCol;
+      calloutValFin.style.color = finCol;
+      dotFin.setAttribute("fill", finCol);
+      dotFinRing.setAttribute("stroke", finCol);
+      lineFin.setAttribute("stroke", finCol);
+
+      // Update 3D Tank & Fin Emissive Heat Glow
+      const oilGlow = computeThermalGlow(tOil, 75, 95);
+      tankPaintMat.emissive.set(oilGlow.color);
+      tankPaintMat.emissiveIntensity = oilGlow.intensity;
+
+      const finGlow = computeThermalGlow(tFin, 60, 85);
+      finPaintMat.emissive.set(finGlow.color);
+      finPaintMat.emissiveIntensity = finGlow.intensity;
+
+      // Update HUD Status Badge (เช็กทั้งโหลด >= 640 / 720 kVA และอุณหภูมิ)
+      if (vLoad >= 720 || tOil >= 95 || tFin >= 80) {
+        statusBadge.textContent = "CRITICAL";
+        statusBadge.style.color = "#ef4444";
+        statusBadge.style.background = "rgba(239, 68, 68, 0.16)";
+        statusBadge.style.borderColor = "rgba(239, 68, 68, 0.4)";
+        statusDot.style.background = "#ef4444";
+        statusDot.style.boxShadow = "0 0 10px #ef4444";
+      } else if (vLoad >= 640 || tOil >= 80 || tFin >= 65) {
+        statusBadge.textContent = "WARNING";
+        statusBadge.style.color = "#f59e0b";
+        statusBadge.style.background = "rgba(245, 158, 11, 0.16)";
+        statusBadge.style.borderColor = "rgba(245, 158, 11, 0.4)";
+        statusDot.style.background = "#f59e0b";
+        statusDot.style.boxShadow = "0 0 10px #f59e0b";
+      } else {
+        statusBadge.textContent = "NORMAL";
+        statusBadge.style.color = "#10b981";
+        statusBadge.style.background = "rgba(16, 185, 129, 0.14)";
+        statusBadge.style.borderColor = "rgba(16, 185, 129, 0.35)";
+        statusDot.style.background = "#10b981";
+        statusDot.style.boxShadow = "0 0 10px #10b981";
+      }
+    };
+
+    window.addEventListener("message", (event) => {
+      if (event.data && typeof event.data.topOilTemp === "number") {
+        window.updateTransformerTelemetry(
+          event.data.topOilTemp,
+          event.data.finTemp ?? currentFinTemp,
+          event.data.virtualLoadKva ?? currentLoadKva
+        );
+      }
+    });
+
+    // UI Controls
+    const controlPanel = document.getElementById("control-panel");
+    document.getElementById("toggle-controls-btn").addEventListener("click", () => {
+      controlPanel.classList.toggle("hidden");
+    });
+
+    document.getElementById("reset-view-btn").addEventListener("click", () => {
+      camera.position.set(4.8, 3.4, 5.6);
+      controls.target.set(0.15, 1.45, 0);
+      controls.update();
+    });
+
+    const autoRotateBtn = document.getElementById("auto-rotate-btn");
+    autoRotateBtn.addEventListener("click", () => {
+      controls.autoRotate = !controls.autoRotate;
+      autoRotateBtn.textContent = controls.autoRotate ? "Auto: ON" : "Auto: OFF";
+    });
+
+    const calloutLayer = document.getElementById("callout-layer");
+    const labelsBtn = document.getElementById("labels-btn");
+    labelsBtn.addEventListener("click", () => {
+      calloutLayer.classList.toggle("hidden");
+      const isHidden = calloutLayer.classList.contains("hidden");
+      labelsBtn.textContent = isHidden ? "Labels: OFF" : "Labels: ON";
+    });
+
+    const themeBtn = document.getElementById("theme-btn");
+    function setTheme(mode) {
+      if (mode === "light") {
+        document.body.classList.add("light-theme");
+        scene.background = new THREE.Color(0xeef2f6);
+        themeBtn.textContent = "Theme: Light";
+      } else {
+        document.body.classList.remove("light-theme");
+        scene.background = new THREE.Color(0x0b1120);
+        themeBtn.textContent = "Theme: Dark";
+      }
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.contains("light-theme");
+      setTheme(isLight ? "dark" : "light");
+    });
+
+    // ==========================================
+    // Supabase Realtime & Live Sync Integration
+    // ==========================================
+    const SUPABASE_URL = "https://msgktvvcvyxlvugdlerj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0UsFEE5poDLA8iXpAVV_hg_0RnvD5-q";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function fetchLatestFromSupabase() {
+      try {
+        const { data: rows, error } = await sb
+          .from("transformer_pinn_results")
+          .select("top_oil_temp, ambient_temp, virtual_load_kva, ai_status, recorded_at")
+          .eq("transformer_id", unitName)
+          .order("recorded_at", { ascending: false })
+          .limit(1);
+
+        if (error) throw error;
+
+        if (rows && rows.length > 0) {
+          const latest = rows[0];
+          const topOil = Number(latest.top_oil_temp);
+          const ambient = Number(latest.ambient_temp || 31.0);
+          const finTemp = topOil - 0.28 * (topOil - ambient);
+          const loadKva = Number(latest.virtual_load_kva || 0);
+
+          window.updateTransformerTelemetry(topOil, finTemp, loadKva);
+          console.log(`[Live Sync] ${unitName} | Load: ${loadKva.toFixed(0)} kVA | TopOil: ${topOil.toFixed(1)}°C | Fin: ${finTemp.toFixed(1)}°C | At: ${latest.recorded_at}`);
+        } else {
+          console.warn(`[Live Sync] เชื่อมต่อสำเร็จ แต่ไม่พบข้อมูลของ ${unitName} ในตาราง`);
+        }
+      } catch (err) {
+        console.error("[Supabase Sync Error]:", err);
+      }
+    }
+
+    // Initialize
+    setTheme(initTheme);
+    window.updateTransformerTelemetry(initTopOil, initFinTemp, initLoadKva);
+
+    // ดึงข้อมูลทันทีที่เปิดหน้าเว็บ และอัปเดตซ้ำทุกๆ 5 วินาที
+    fetchLatestFromSupabase();
+    setInterval(fetchLatestFromSupabase, 5000);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      updateCallouts();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
